@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SummarizeAnyPage - Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <h1 class="title">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6m9-9h-6m-6 0H3m15.4 6.4l-4.2-4.2M9.8 9.8 5.6 5.6m12.8 12.8l-4.2-4.2m-4.2 0l-4.2 4.2"/>
+        </svg>
+        SummarizeAnyPage Settings
+      </h1>
+    </header>
+
+    <div class="content">
+      <!-- Security Warning -->
+      <div class="warning-box">
+        <div class="warning-icon">⚠️</div>
+        <div>
+          <h3 class="warning-title">Security Notice</h3>
+          <p class="warning-text">
+            Storing API keys client-side in browser extensions is <strong>NOT secure</strong> for production use.
+            API keys can be extracted by inspecting the extension.
+          </p>
+          <p class="warning-text">
+            <strong>Recommended for production:</strong> Use a backend proxy server to keep API keys secure on the server side.
+            See the README for setup instructions.
+          </p>
+        </div>
+      </div>
+
+      <!-- API Configuration -->
+      <section class="section">
+        <h2 class="section-title">API Configuration</h2>
+
+        <!-- Use Proxy Toggle -->
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="useProxy">
+            <span class="checkbox-text">
+              Use Backend Proxy (Recommended)
+              <span class="help-text">Route requests through your own backend to keep API keys secure</span>
+            </span>
+          </label>
+        </div>
+
+        <!-- Direct API Settings -->
+        <div id="directApiSettings">
+          <div class="form-group">
+            <label for="apiEndpoint" class="label">
+              API Endpoint
+              <span class="required">*</span>
+            </label>
+            <input
+              type="url"
+              id="apiEndpoint"
+              class="input"
+              placeholder="https://api.openai.com/v1/chat/completions"
+            />
+            <p class="help-text">
+              OpenAI-compatible API endpoint. Default: OpenAI Chat Completions API
+            </p>
+          </div>
+
+          <div class="form-group">
+            <label for="apiKey" class="label">
+              API Key
+              <span class="required">*</span>
+            </label>
+            <div class="input-with-toggle">
+              <input
+                type="password"
+                id="apiKey"
+                class="input"
+                placeholder="sk-..."
+              />
+              <button type="button" id="toggleApiKey" class="toggle-btn">
+                <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+            <p class="help-text error-text">
+              ⚠️ NOT SECURE: This key will be stored in browser storage and can be extracted!
+            </p>
+          </div>
+        </div>
+
+        <!-- Proxy Settings -->
+        <div id="proxySettings" class="hidden">
+          <div class="form-group">
+            <label for="proxyEndpoint" class="label">
+              Proxy Endpoint
+              <span class="required">*</span>
+            </label>
+            <input
+              type="url"
+              id="proxyEndpoint"
+              class="input"
+              placeholder="http://localhost:3000/api/summarize"
+            />
+            <p class="help-text">
+              Your backend proxy endpoint that handles API requests securely
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Summarization Settings -->
+      <section class="section">
+        <h2 class="section-title">Summarization Settings</h2>
+
+        <div class="form-group">
+          <label for="summaryLength" class="label">
+            Default Summary Length
+          </label>
+          <select id="summaryLength" class="select">
+            <option value="concise">Concise (3-4 sentences)</option>
+            <option value="standard" selected>Standard (5-6 sentences)</option>
+            <option value="detailed">Detailed (7-8 sentences)</option>
+          </select>
+          <p class="help-text">
+            Controls the verbosity of generated summaries
+          </p>
+        </div>
+      </section>
+
+      <!-- Privacy & Behavior -->
+      <section class="section">
+        <h2 class="section-title">Privacy & Behavior</h2>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="autoSummarize">
+            <span class="checkbox-text">
+              Auto-summarize on keyboard shortcut
+              <span class="help-text">
+                Automatically send page content when using Ctrl+Shift+S (requires confirmation first)
+              </span>
+            </span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="showNotifications" checked>
+            <span class="checkbox-text">
+              Show desktop notifications
+              <span class="help-text">
+                Display notifications when summaries are ready or errors occur
+              </span>
+            </span>
+          </label>
+        </div>
+
+        <div class="info-box">
+          <div class="info-icon">ℹ️</div>
+          <div>
+            <h4 class="info-title">Privacy Information</h4>
+            <p class="info-text">
+              This extension extracts text from web pages and sends it to the configured API endpoint.
+              Personal data (emails, phone numbers, credit cards) is automatically redacted before sending.
+            </p>
+            <p class="info-text">
+              You control what data is sent and when. Auto-summarize requires your confirmation before
+              sending any data to external servers.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Action Buttons -->
+      <div class="actions">
+        <button id="saveBtn" class="btn btn-primary">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+          </svg>
+          Save Settings
+        </button>
+        <button id="resetBtn" class="btn btn-secondary">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+            <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+          </svg>
+          Reset to Defaults
+        </button>
+        <button id="testBtn" class="btn btn-secondary">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          Test Configuration
+        </button>
+      </div>
+
+      <!-- Status Message -->
+      <div id="statusMessage" class="status-message hidden"></div>
+
+      <!-- Advanced Information -->
+      <section class="section">
+        <h2 class="section-title">Developer Information</h2>
+
+        <div class="info-box">
+          <h4 class="info-title">Backend Proxy Setup</h4>
+          <p class="info-text">
+            To use a backend proxy (recommended), set up a simple server that forwards requests to your LLM provider.
+            See the README.md for a complete Node.js/Express example.
+          </p>
+          <pre class="code-block">// Example proxy endpoint
+POST /api/summarize
+Body: { text, title, url, options }
+Response: { success, summary, error }</pre>
+        </div>
+
+        <div class="info-box">
+          <h4 class="info-title">Supported API Providers</h4>
+          <ul class="info-list">
+            <li>OpenAI (GPT-3.5, GPT-4) - Default</li>
+            <li>Azure OpenAI Service</li>
+            <li>Any OpenAI-compatible API (LocalAI, Ollama with REST API, etc.)</li>
+          </ul>
+          <p class="info-text">
+            For other providers (Anthropic Claude, Cohere, etc.), you'll need to modify the API wrapper
+            in <code>src/utils/api.js</code> to match their request format.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p class="footer-text">
+        SummarizeAnyPage v1.0.0 |
+        <a href="https://github.com/yourusername/summarize-any-page" target="_blank">GitHub</a> |
+        <a href="#" id="helpLink">Help</a>
+      </p>
+    </footer>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

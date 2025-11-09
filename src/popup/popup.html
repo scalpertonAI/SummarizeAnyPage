@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SummarizeAnyPage</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <h1 class="title">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+        </svg>
+        SummarizeAnyPage
+      </h1>
+      <button id="settingsBtn" class="icon-btn" title="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6m9-9h-6m-6 0H3m15.4 6.4l-4.2-4.2M9.8 9.8 5.6 5.6m12.8 12.8l-4.2-4.2m-4.2 0l-4.2 4.2"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Status Message -->
+    <div id="statusMessage" class="status-message hidden"></div>
+
+    <!-- Focus Query Input -->
+    <div class="input-group">
+      <label for="focusQuery" class="label">
+        Custom Instructions (optional)
+      </label>
+      <input
+        type="text"
+        id="focusQuery"
+        class="input"
+        placeholder='e.g., "Focus on key metrics" or "Summarize for beginners"'
+      />
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="button-group">
+      <button id="summarizeBtn" class="btn btn-primary">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+          <polyline points="9 11 12 14 15 11"/><line x1="12" y1="14" x2="12" y2="3"/>
+        </svg>
+        Summarize Page
+      </button>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading hidden">
+      <div class="spinner"></div>
+      <p class="loading-text">Generating summary...</p>
+    </div>
+
+    <!-- Summary Display -->
+    <div id="summaryContainer" class="summary-container hidden">
+      <!-- Summary Title -->
+      <div class="summary-section">
+        <h2 id="summaryTitle" class="summary-title"></h2>
+      </div>
+
+      <!-- Main Summary -->
+      <div class="summary-section">
+        <h3 class="section-heading">
+          <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+          Summary
+        </h3>
+        <p id="mainSummary" class="summary-text"></p>
+      </div>
+
+      <!-- Key Points -->
+      <div class="summary-section">
+        <h3 class="section-heading">
+          <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+          </svg>
+          Key Points
+        </h3>
+        <ul id="keyPointsList" class="points-list"></ul>
+      </div>
+
+      <!-- Quick Insights -->
+      <div id="insightsSection" class="summary-section">
+        <h3 class="section-heading">
+          <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/>
+          </svg>
+          Quick Insights
+        </h3>
+        <ul id="insightsList" class="points-list insights-list"></ul>
+      </div>
+
+      <!-- Sources -->
+      <div id="sourcesSection" class="summary-section hidden">
+        <h3 class="section-heading">
+          <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>
+          </svg>
+          Sources
+        </h3>
+        <ul id="sourcesList" class="points-list"></ul>
+      </div>
+
+      <!-- Metadata -->
+      <div class="metadata">
+        <span id="wordCount"></span>
+        <span id="timestamp"></span>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="button-group">
+        <button id="copyBtn" class="btn btn-secondary">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+          </svg>
+          Copy to Clipboard
+        </button>
+        <button id="openTabBtn" class="btn btn-secondary">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+          Open in New Tab
+        </button>
+      </div>
+    </div>
+
+    <!-- Error Display -->
+    <div id="errorContainer" class="error-container hidden">
+      <div class="error-icon">⚠️</div>
+      <p id="errorMessage" class="error-message"></p>
+      <button id="retryBtn" class="btn btn-primary">Retry</button>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p class="footer-text">
+        Press <kbd>Ctrl+Shift+S</kbd> to summarize |
+        <a href="#" id="optionsLink">Settings</a>
+      </p>
+    </footer>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

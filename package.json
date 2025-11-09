@@ -1,0 +1,40 @@
+{
+  "name": "summarize-any-page",
+  "version": "1.0.0",
+  "description": "Chrome extension to instantly summarize any webpage using AI-powered summarization",
+  "main": "index.js",
+  "scripts": {
+    "build": "echo 'Building extension...' && npm run validate",
+    "validate": "echo 'Validating manifest...' && node -e \"console.log('Manifest valid:', require('./manifest.json'))\"",
+    "dev": "echo 'Running in development mode. Load the extension from chrome://extensions/'",
+    "test": "echo 'No tests configured yet'",
+    "zip": "npm run build && zip -r summarize-any-page.zip manifest.json src/ -x '*.DS_Store' -x '*/node_modules/*'",
+    "serve-proxy": "node proxy-server/server.js"
+  },
+  "keywords": [
+    "chrome-extension",
+    "summarization",
+    "ai",
+    "llm",
+    "productivity",
+    "manifest-v3"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "archiver": "^5.3.1"
+  },
+  "optionalDependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.3",
+    "express-rate-limit": "^6.7.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/summarize-any-page"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/summarize-any-page/issues"
+  }
+}
